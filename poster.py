@@ -50,18 +50,29 @@ def pick_emoji(text: str) -> str:
     return "🔴"
 
 
+# برچسب دسته‌ی خبر (نمایش بالای تیتر)
+_CATEGORY_LABEL = {
+    "political": "🏛 سیاسی",
+    "economic": "💰 اقتصادی",
+}
+
+
 def build_caption(item, link_text="لینک منبع", channel_url="", channel_link_text="عضویت در کانال"):
     title = (item.get("title") or "").strip()
     source = (item.get("source") or "").strip()
     link = (item.get("link") or "").strip()
     summary = (item.get("summary") or "").strip()
+    category = (item.get("category") or "political").lower()
 
     emoji = pick_emoji(title + " " + summary)
     e_title = html.escape(title)
     e_source = html.escape(source)
     e_summary = html.escape(summary)
 
-    parts = [f"<b>{emoji} {e_title} {emoji}</b>"]
+    parts = []
+    label = _CATEGORY_LABEL.get(category, "🏛 سیاسی")
+    parts.append(label)
+    parts.append(f"<b>{emoji} {e_title} {emoji}</b>")
     if e_summary:
         parts.append(e_summary)
 
