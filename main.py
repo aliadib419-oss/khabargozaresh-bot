@@ -18,6 +18,7 @@ from collectors.rss import fetch_source  # noqa: E402
 from dedupe import Dedupe  # noqa: E402
 from filter import _compile, matches  # noqa: E402
 from poster import send_news  # noqa: E402
+from prices import build_price_message, fetch_prices, send_prices  # noqa: E402
 from translate import make_article_translator  # noqa: E402
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -90,17 +91,22 @@ def collect(cfg):
     return all_items
 
 
-def run_cycle(cfg, patterns, dd, dry=False, translate=None):
+def run_cycle(cfg, pol_patterns, econ_patterns, dd, dry=False, translate=None):
     if translate is None:
         translate = lambda t, s: (t, s)
     print(f"\n=== دور اجرا {time.strftime('%Y-%m-%d %H:%M:%S')} ===")
     items = collect(cfg)
 
-    # فقط خبرهای مچ‌شده و ندیده
+    # فیلتر آگاه‌به‌دسته + حذف تکراری
     fresh = []
     for it in items:
-        if not matches(it["title"], patterns):
-            continue
+        cat = it.get("category") or "political"
+        if cat == "economic":
+            if not (it.get("keep_all") or matches(it["title"], econ_patterns)):
+                continue
+        else:
+            if not matches(it["title"], pol_patterns):
+                continue
         if not dry and dd.is_seen(key_of(it)):
             continue
         fresh.append(it)
@@ -143,23 +149,43 @@ def run_cycle(cfg, patterns, dd, dry=False, translate=None):
     print(f"  ارسال شد: {ok} | علامت‌گذاری‌شده به‌عنوان دیده: {len(fresh)}")
 
 
+def run_prices(cfg):
+    p = fetch_prices()
+    ok, info = send_prices(
+        cfg["bot_token"],
+        cfg["channel_id"],
+        p,
+        channel_url=cfg.get("channel_url", ""),
+        channel_link_text=cfg.get("channel_link_text", "عضویت در کانال"),
+    )
+    print(f"{'✅' if ok else '❌'} پست قیمت ({info})")
+    print(build_price_message(p, channel_url=cfg.get("channel_url", ""),
+                              channel_link_text=cfg.get("channel_link_text", "")))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--loop", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--prices", action="store_true")
     args = ap.parse_args()
 
     if not args.dry:
         _start_logging()
 
     cfg = load_config()
-    patterns = _compile(cfg.get("keywords", []))
+    pol_patterns = _compile(cfg.get("keywords", []))
+    econ_patterns = _compile(cfg.get("economic_keywords", []))
     dd = Dedupe(os.path.join(BASE, cfg.get("db_path", "seen.sqlite")))
     translate = make_article_translator(cfg)
 
+    if args.prices:
+        run_prices(cfg)
+        return
+
     if args.dry:
-        run_cycle(cfg, patterns, dd, dry=True)
+        run_cycle(cfg, pol_patterns, econ_patterns, dd, dry=True)
         return
 
     if args.loop:
@@ -167,12 +193,12 @@ def main():
         print(f"حالت مداوم — هر {cfg.get('interval_minutes')} دقیقه.")
         while True:
             try:
-                run_cycle(cfg, patterns, dd, translate=translate)
+                run_cycle(cfg, pol_patterns, econ_patterns, dd, translate=translate)
             except Exception as e:
                 print(f"[error] خطای دور: {e}")
             time.sleep(interval)
     else:
-        run_cycle(cfg, patterns, dd, translate=translate)
+        run_cycle(cfg, pol_patterns, econ_patterns, dd, translate=translate)
 
 
 if __name__ == "__main__":
