@@ -1,12 +1,11 @@
-# ===== تنظیمات ربات خبرگزاری =====
-# ⚠️ هیچ مقدار حساسی در این فایل نیست. از GitHub Secrets خوانده می‌شود:
-#    TELEGRAM_BOT_TOKEN ، GEMINI_API_KEY ، CHANNEL_ID ، CHANNEL_INVITE_URL
+﻿# ===== تنظیمات ربات خبرگزاری =====
+# توکن ربات (از BotFather)
 bot_token: ""
 
-# آیدی کانال (از Secret با نام CHANNEL_ID پر می‌شود)
+# آیدی کانال (منفی، چون کانال است)
 channel_id: ""
 
-# لینک دعوت کانال (از Secret با نام CHANNEL_INVITE_URL پر می‌شود)
+# لینک دعوت کانال (پایین همه پست‌ها به‌صورت لینک مخفی روی کلمه‌ی زیر می‌آید)
 channel_url: ""
 channel_link_text: "عضویت در کانال"
 
@@ -14,20 +13,27 @@ channel_link_text: "عضویت در کانال"
 interval_minutes: 5
 
 # حداکثر تعداد ارسال در هر دور (برای جلوگیری از سیل خبر در اولین اجرا)
-max_posts_per_cycle: 8
+max_posts_per_cycle: 10
 
 # فایل دیتابیس برای جلوگیری از تکرار
 db_path: "seen.sqlite"
 
-# ===== ترجمه‌ی خودکار عنوان و متن خبر به فارسی (سازگار با رابط OpenAI) =====
+# ===== ترجمه‌ی خودکار عنوان به فارسی (مدل زبانی، سازگار با رابط OpenAI) =====
+# وقتی enabled: false باشد، خبرها بدون ترجمه (به زبان اصلی) ارسال می‌شوند.
 translate:
   enabled: true
   provider: "gemini"
   base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
-  api_key: ""            # از Secret با نام GEMINI_API_KEY پر می‌شود
+  api_key: ""
   model: "gemini-3.5-flash-lite"
+  # --- اگر خواستی به DeepSeek برگردی (نیازمند شارژ حساب) ---
+  #   provider: "deepseek"
+  #   base_url: "https://api.deepseek.com/v1"
+  #   api_key: "sk-..."
+  #   model: "deepseek-chat"
 
 # ===== کلمات کلیدی (فارسی + معادل انگلیسی) =====
+# هر خبری که عنوانش یکی از این‌ها را داشته باشد ارسال می‌شود
 keywords:
   # ایران
   - "ایران"
@@ -51,27 +57,139 @@ keywords:
   - "tel aviv"
   - "idf"
 
+# ===== کلمات کلیدی اقتصادی (برای فیلتر اخبار اقتصادیِ جهانی) =====
+# اقتصاد ایران همیشه می‌آید (منابع ایرانی all:true). برای منابع جهانی فقط
+# خبرهایی که به این کشورها/مناطق ربط دارند انتخاب می‌شوند.
+economic_keywords:
+  - "ایران"
+  - "iran"
+  - "iranian"
+  - "tehran"
+  - "چین"
+  - "china"
+  - "chinese"
+  - "ژاپن"
+  - "japan"
+  - "japanese"
+  - "اروپا"
+  - "europe"
+  - "european"
+  - "eu "
+  - "euro"
+  - "آمریکا"
+  - "امریکا"
+  - "usa"
+  - "u.s."
+  - "united states"
+  - "america"
+  - "american"
+  - "washington"
+  - "اسرائیل"
+  - "israel"
+  - "عربستان"
+  - "saudi"
+  - "ترکیه"
+  - "turkey"
+  - "turkish"
+  - "امارات"
+  - "uae"
+  - "دبی"
+  - "dubai"
+  - "قطر"
+  - "qatar"
+  - "عراق"
+  - "iraq"
+  - "خلیج فارس"
+  - "gulf"
+  - "opec"
+  - "خاورمیانه"
+  - "middle east"
+
 # ===== منابع خبری (RSS) =====
+# category: political | economic
+# all: true → همه‌ی خبرهای این منبع بدون فیلتر کلمه‌ای رد می‌شوند
 sources:
+  # ---------- سیاسی ----------
+  # دموکرات (آمریکا)
   - name: "CNN"
     url: "http://rss.cnn.com/rss/cnn_topstories.rss"
+    category: "political"
   - name: "New York Times"
     url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+    category: "political"
+  # جمهوری‌خواه (آمریکا)
   - name: "Fox News"
     url: "https://moxie.foxnews.com/google-publisher/latest.xml"
+    category: "political"
   - name: "Breitbart"
     url: "https://feeds.feedburner.com/breitbart"
+    category: "political"
+  # آزاد / بین‌المللی
   - name: "Al Jazeera"
     url: "https://www.aljazeera.com/xml/rss/all.xml"
+    category: "political"
   - name: "BBC World"
     url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+    category: "political"
+  # اسرائیل
   - name: "Jerusalem Post"
     url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx"
+    category: "political"
   - name: "Israel Hayom"
     url: "https://www.israelhayom.com/feed/"
+    category: "political"
+  # رسمی ایران
   - name: "IRNA"
     url: "https://en.irna.ir/rss"
+    category: "political"
   - name: "Mehr News"
     url: "https://www.mehrnews.com/rss"
+    category: "political"
   - name: "ISNA"
     url: "https://www.isna.ir/rss"
+    category: "political"
+  # بیانیه/توییت مقامات (از طریق خبرگزاری‌ها)
+  - name: "The Hill"
+    url: "https://thehill.com/feed/"
+    category: "political"
+  - name: "Politico"
+    url: "https://rss.politico.com/politics-news.xml"
+    category: "political"
+  - name: "Al-Monitor"
+    url: "https://www.al-monitor.com/rss"
+    category: "political"
+
+  # ---------- اقتصادی (جهانی) ----------
+  - name: "Bloomberg"
+    url: "https://feeds.bloomberg.com/markets/news.rss"
+    category: "economic"
+  - name: "Bloomberg Econ"
+    url: "https://feeds.bloomberg.com/economics/news.rss"
+    category: "economic"
+  - name: "CNBC"
+    url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"
+    category: "economic"
+  - name: "The Economist"
+    url: "https://www.economist.com/finance-and-economics/rss.xml"
+    category: "economic"
+  - name: "Financial Times"
+    url: "https://www.ft.com/rss/home"
+    category: "economic"
+  - name: "WSJ Markets"
+    url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"
+    category: "economic"
+
+  # ---------- اقتصادی (ایران — همه‌ی خبرها) ----------
+  - name: "اقتصاد آنلاین"
+    url: "https://www.eghtesadonline.com/rss"
+    category: "economic"
+    all: true
+  - name: "تجارت‌نیوز"
+    url: "https://www.tejaratnews.com/rss"
+    category: "economic"
+    all: true
+  - name: "ایبنا"
+    url: "https://ibena.ir/fa/rss"
+    category: "economic"
+    all: true
+
