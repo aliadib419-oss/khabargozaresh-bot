@@ -1,0 +1,77 @@
+# ===== تنظیمات ربات خبرگزاری =====
+# ⚠️ هیچ مقدار حساسی در این فایل نیست. از GitHub Secrets خوانده می‌شود:
+#    TELEGRAM_BOT_TOKEN ، GEMINI_API_KEY ، CHANNEL_ID ، CHANNEL_INVITE_URL
+bot_token: ""
+
+# آیدی کانال (از Secret با نام CHANNEL_ID پر می‌شود)
+channel_id: ""
+
+# لینک دعوت کانال (از Secret با نام CHANNEL_INVITE_URL پر می‌شود)
+channel_url: ""
+channel_link_text: "عضویت در کانال"
+
+# هر چند دقیقه یک‌بار فیدها چک شوند
+interval_minutes: 5
+
+# حداکثر تعداد ارسال در هر دور (برای جلوگیری از سیل خبر در اولین اجرا)
+max_posts_per_cycle: 8
+
+# فایل دیتابیس برای جلوگیری از تکرار
+db_path: "seen.sqlite"
+
+# ===== ترجمه‌ی خودکار عنوان و متن خبر به فارسی (سازگار با رابط OpenAI) =====
+translate:
+  enabled: true
+  provider: "gemini"
+  base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+  api_key: ""            # از Secret با نام GEMINI_API_KEY پر می‌شود
+  model: "gemini-3.5-flash-lite"
+
+# ===== کلمات کلیدی (فارسی + معادل انگلیسی) =====
+keywords:
+  # ایران
+  - "ایران"
+  - "iran"
+  - "iranian"
+  - "tehran"
+  # آمریکا
+  - "آمریکا"
+  - "امریکا"
+  - "america"
+  - "american"
+  - "usa"
+  - "u.s."
+  - "united states"
+  - "washington"
+  # اسرائیل
+  - "اسرائیل"
+  - "اسرائیلی"
+  - "israel"
+  - "israeli"
+  - "tel aviv"
+  - "idf"
+
+# ===== منابع خبری (RSS) =====
+sources:
+  - name: "CNN"
+    url: "http://rss.cnn.com/rss/cnn_topstories.rss"
+  - name: "New York Times"
+    url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+  - name: "Fox News"
+    url: "https://moxie.foxnews.com/google-publisher/latest.xml"
+  - name: "Breitbart"
+    url: "https://feeds.feedburner.com/breitbart"
+  - name: "Al Jazeera"
+    url: "https://www.aljazeera.com/xml/rss/all.xml"
+  - name: "BBC World"
+    url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+  - name: "Jerusalem Post"
+    url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx"
+  - name: "Israel Hayom"
+    url: "https://www.israelhayom.com/feed/"
+  - name: "IRNA"
+    url: "https://en.irna.ir/rss"
+  - name: "Mehr News"
+    url: "https://www.mehrnews.com/rss"
+  - name: "ISNA"
+    url: "https://www.isna.ir/rss"
