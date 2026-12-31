@@ -105,6 +105,8 @@ def fetch_source(source):
                 "image": _find_image(entry),
                 "summary": _clean_summary(entry),
                 "ts": _published_ts(entry),
+                "category": source.get("category") or "political",
+                "keep_all": bool(source.get("all")),
             }
         )
     return items
